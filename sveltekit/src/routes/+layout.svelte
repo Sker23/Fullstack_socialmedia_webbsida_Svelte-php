@@ -4,6 +4,7 @@
    import Footer from "$lib/components/Footer.svelte";
 
    const { children } = $props();
+
 </script>
 
 <head:title>

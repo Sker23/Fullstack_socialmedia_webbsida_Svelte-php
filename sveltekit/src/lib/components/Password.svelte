@@ -1,21 +1,53 @@
 <script>
-   let pwd = $state("");
-   let pwdConfirm = $state("");
+   import { user } from "$lib/stores/user.svelte.js";
+   //let pwd = $state("");
+   //let pwdConfirm = $state("");
 
    // Ev egen kod!
+   let result = $state({ success: 0 });
 
    async function changePwd(e) {
       e.preventDefault();
+      const formData = new FormData(e.target);
+
+      const url = "/api/updatepassword.php";
       // Egen kod!
+      const response = await fetch(url, {
+         method: "post",
+         headers: {
+            "CSRF-TOKEN": user.CSRF_Token,
+         },
+         body: formData,
+         credentials: "include",
+      });
+      const data = await response.json();
+
+      if (data.success === true) {
+         result.success = 1;
+      } else {
+         result.success = 2;
+      }
    }
 </script>
 
-<form onsubmit={changePwd} >
+<form onsubmit={changePwd}>
    <fieldset>
       <legend>Byt Lösenord</legend>
 
-      <!-- Egen kod! -->
+      {#if result.success === 1}
+         <h3>Ditt lösenord är uppdaterat!</h3>
+      {/if}
 
+      <!-- Egen kod! -->
+      <label for="opwd">Ditt gamla lösenord</label>
+      <input id="opwd" type="password" name="opwd" required />
+
+      <label for="npwd">Ditt nya lösenord</label>
+      <input id="npwd" type="password" name="npwd" required />
+
+      {#if result.success === 2}
+         <p>Något gick fel</p>
+      {/if}
       <input type="submit" value="Byt Lösenord" />
    </fieldset>
 </form>

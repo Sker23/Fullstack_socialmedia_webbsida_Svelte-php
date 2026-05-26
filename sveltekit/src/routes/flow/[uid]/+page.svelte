@@ -10,22 +10,94 @@
    import { goto, afterNavigate } from "$app/navigation";
    import { auth } from "$lib/shared/auth.js";
 
+   let posts = $state([]);
+   let comments = $state([]);
+
    afterNavigate(async () => {
       const response = await auth();
       user.auth = response.auth;
       user.userdata = response.userdata;
+      user.CSRF_Token = response.CSRF_Token;
 
       if (!user.auth) {
          goto("/login");
       }
+      await getUserPosts();
+      await getUserComments();
    });
 
    // Hämtar användare med uid, page.params.uid
    async function getUser() {
       // Egen kod
+      const uid = page.params.uid;
 
-      return {firstname: "Xxx", surname: "Yyyy"};
+      const formData = new URLSearchParams();
+      formData.append("uid", uid);
+
+      const url = "/api/getuser.php";
+
+      const response = await fetch(url, {
+         method: "post",
+         body: formData,
+         headers: {
+            "CSRF-TOKEN": user.CSRF_Token,
+         },
+         credentials: "include",
+      });
+      const data = await response.json();
+
+      return {
+         firstname: data.firstname,
+         surname: data.surname,
+      };
    }
+
+   async function getUserPosts() {
+      const url = "/api/getposts.php";
+
+      const uid = page.params.uid;
+
+      const formData = new URLSearchParams();
+      formData.append("uid", uid);
+
+      const response = await fetch(url, {
+         method: "post",
+         body: formData,
+         headers: {
+            "CSRF-TOKEN": user.CSRF_Token,
+         },
+         credentials: "include",
+      });
+      posts = await response.json();
+   }
+
+   async function getUserComments() {
+      const url = "/api/getcomments.php";
+
+      const uid = page.params.uid;
+
+      const formData = new URLSearchParams();
+      formData.append("uid", uid);
+
+      const response = await fetch(url, {
+         method: "post",
+         body: formData,
+         headers: {
+            "CSRF-TOKEN": user.CSRF_Token,
+         },
+         credentials: "include",
+      });
+      comments = await response.json();
+   }
+
+   $effect(() => {
+      if (update.value === true) {
+         getUserPosts();
+         getUserComments();
+
+         update.value = false;
+      }
+   });
 </script>
 
 {#await getUser() then user}
@@ -33,7 +105,25 @@
 {/await}
 
 <section>
-   <!-- Rendera flödet från användare med [uid] -->
+   <h2>Posts</h2>
+   {#if posts.length === 0}
+      <p>Inga posts tillgänglig.</p>
+   {:else}
+      {#each posts as post}
+         <Post {post} />
+      {/each}
+   {/if}
+
+   <br />
+   <h2>Kommentarer</h2>
+   {#if comments.length === 0}
+      <p>Inga kommentarer tillgängliga.</p>
+   {:else}
+      {#each comments as comment}
+         <h3>Kommentar under post med titeln: {comment.title_txt}</h3>
+         <Comment {comment} />
+      {/each}
+   {/if}
 </section>
 
 <style lang="scss">
@@ -47,6 +137,10 @@
 
       div {
          border-left: 2px solid green;
+      }
+
+      h3 {
+         font-size: 1.5rem;
       }
    }
 </style>

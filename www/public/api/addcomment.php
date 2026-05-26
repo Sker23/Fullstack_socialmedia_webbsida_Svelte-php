@@ -14,6 +14,11 @@ $success = false;
 
 // Egen kod!
 // $_SESSION['uid'] skall kontrolleras
+if (!empty($_SESSION['uid']) && $_SERVER['HTTP_CSRF_TOKEN'] === $_SESSION['CSRF_Token']) {
+    if (isset($_POST['commenttxt'], $_POST['pid'])) {
+        $success = $db->addComment($_SESSION['uid'], $_POST['pid'], $_POST['commenttxt']);
+    }
+}
 
 $result['success'] =  $success;
 

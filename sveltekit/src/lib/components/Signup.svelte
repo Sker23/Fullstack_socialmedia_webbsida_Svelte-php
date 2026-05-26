@@ -9,7 +9,18 @@
       e.preventDefault();
       const formData = new FormData(e.target);
 
+      const url = "/api/adduser.php";
+
+		const response = await fetch(url, {
+			method: "post",
+			body: formData,
+		   credentials: 'include'
+		});
+		const check = await response.json();
+
+      result.success = check.success;
       // Egen kod!
+
    }
 </script>
 
@@ -34,16 +45,16 @@
 
 <form onsubmit={signUp}>
    <label for="fn">Förnamn</label>
-   <input id="fn" type="text" name="firstname" />
+   <input id="fn" type="text" name="firstname"  required/>
 
    <label for="ln">Efternamn</label>
-   <input id="ln" type="text" name="surname" />
+   <input id="ln" type="text" name="surname" required/>
 
    <label for="usr">Användarnamn</label>
-   <input id="usr" type="text" name="user" />
+   <input id="usr" type="text" name="user" required/>
 
    <label for="pwd">Lösenord</label>
-   <input id="pwd" type="password" name="pwd" />
+   <input id="pwd" type="password" name="pwd" required/>
 
    <input type="submit" value="Skapa Konto" />
 </form>

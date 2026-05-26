@@ -9,6 +9,7 @@
       const response  = await auth();
       user.auth = response.auth;
       user.userdata = response.userdata;
+      user.CSRF_Token = response.CSRF_Token;
 
       if (!user.auth) {
          goto("/login");
